@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>肥的祝福留言板</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Arial, 'Microsoft JhengHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            color: #5a3e36;
+            line-height: 1.6;
+            padding: 15px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        header {
+            background: linear-gradient(120deg, #ff6b6b, #ff8e53);
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .form-container {
+            padding: 18px;
+            background: #fffaf7;
+            border-bottom: 2px dashed #ffd3c0;
+        }
+        
+        .form-group {
+            margin-bottom: 12px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #7c5c4c;
+            font-size: 14px;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #ffd3c0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: #fffdfb;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #ff8e53;
+            box-shadow: 0 0 0 3px rgba(255, 142, 83, 0.2);
+        }
+        
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        button {
+            background: linear-gradient(to right, #ff6b6b, #ff8e53);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: block;
+            width: 100%;
+            box-shadow: 0 3px 8px rgba(255, 107, 107, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(255, 107, 107, 0.4);
+        }
+        
+        .message-display {
+            padding: 15px;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .message-content {
+            color: #5a3e36;
+            line-height: 1.5;
+            font-size: 15px;
+            padding: 15px;
+            background: linear-gradient(to right, #fff8f5, #fff0eb);
+            border-radius: 12px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #ff8e53;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        
+        .message-text {
+            margin-bottom: 10px;
+            text-align: center;
+            line-height: 1.5;
+        }
+        
+        .author {
+            text-align: right;
+            font-weight: 600;
+            color: #ff6b6b;
+            font-style: italic;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0 0;
+            border-top: 1px solid #ffd3c0;
+            margin-top: 5px;
+        }
+        
+        .pagination-btn {
+            background: #ffd3c0;
+            color: #7c5c4c;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+        
+        .pagination-btn:hover:not(:disabled) {
+            background: #ff8e53;
+            color: white;
+        }
+        
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .page-indicator {
+            font-weight: 500;
+            color: #7c5c4c;
+            font-size: 12px;
+            text-align: center;
+            flex-grow: 1;
+            margin: 0 10px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px 0;
+            color: #a88c7e;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+        
+        .empty-state i {
+            font-size: 40px;
+            margin-bottom: 12px;
+            color: #ffd3c0;
+        }
+        
+        .empty-state p {
+            font-size: 14px;
+        }
+        
+        .success-message {
+            background: #d5f5e3;
+            color: #27ae60;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s;
+            font-size: 14px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .container {
+                border-radius: 12px;
+            }
+            
+            .message-display {
+                padding: 12px;
+                min-height: 160px;
+            }
+            
+            .message-content {
+                padding: 12px;
+            }
+            
+            .message-text {
+                font-size: 14px;
+            }
+            
+            .pagination-btn {
+                padding: 5px 10px;
+                font-size: 12px;
+            }
+            
+            .page-indicator {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>肥的祝福</h1>
+            <p class="subtitle">留下您的美好祝福與寄語</p>
+        </header>
+        
+        <div class="form-container">
+            <div class="success-message" id="successMessage">
+                <i class="fas fa-check-circle"></i> 您的祝福已成功提交！
+            </div>
+            
+            <form id="messageForm">
+                <div class="form-group">
+                    <label for="name"><i class="fas fa-user"></i> 您的姓名</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="message"><i class="fas fa-heart"></i> 祝福內容</label>
+                    <textarea id="message" name="message" placeholder="請留下您的祝福..." required></textarea>
+                </div>
+                
+                <button type="submit"><i class="fas fa-paper-plane"></i> 提交祝福</button>
+            </form>
+        </div>
+        
+        <div class="message-display" id="messageDisplay">
+            <!-- 留言將動態添加到這裡 -->
+        </div>
+    </div>
+
+    <script>
+        // 使用簡單的雲端存儲模擬 - 實際應用中應使用真實的後端服務
+        // 這裡使用一個公開的JSON存儲服務作為示例
+        const CLOUD_STORAGE_URL = 'https://api.jsonbin.io/v3/b/68ac89d2ae596e708fd568c9';
+        const API_KEY = '$2a$10$4Snp59qMx3q/U/X.aHvPjeydGKgw/mIcBRV8vf8uX49TMiuk6U8jq';
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('messageForm');
+            const messageDisplay = document.getElementById('messageDisplay');
+            const successMessage = document.getElementById('successMessage');
+            
+            let currentPage = 0;
+            let messages = [];
+            
+            // 從雲端加載留言
+            loadMessages();
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('name').value.trim();
+                const message = document.getElementById('message').value.trim();
+                
+                if (!name || !message) {
+                    alert('請填寫姓名和祝福內容！');
+                    return;
+                }
+                
+                // 創建新留言對象
+                const newMessage = {
+                    name: name,
+                    message: message,
+                    timestamp: new Date().getTime()
+                };
+                
+                // 保存留言到雲端
+                saveMessage(newMessage);
+            });
+            
+            async function saveMessage(message) {
+                try {
+                    // 獲取現有留言
+                    const response = await fetch(CLOUD_STORAGE_URL, {
+                        headers: {
+                            'X-Access-Key': API_KEY
+                        }
+                    });
+                    
+                    let data = await response.json();
+                    messages = data.record.messages || [];
+                    
+                    // 添加新留言到開頭
+                    messages.unshift(message);
+                    
+                    // 更新到雲端
+                    await fetch(CLOUD_STORAGE_URL, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Access-Key': API_KEY
+                        },
+                        body: JSON.stringify({ messages: messages })
+                    });
+                    
+                    // 顯示成功消息
+                    successMessage.style.display = 'block';
+                    setTimeout(() => {
+                        successMessage.style.display = 'none';
+                    }, 3000);
+                    
+                    // 清空表單
+                    form.reset();
+                    
+                    // 跳轉到最新留言
+                    currentPage = 0;
+                    displayCurrentMessage();
+                    
+                } catch (error) {
+                    console.error('保存留言時出錯:', error);
+                    alert('保存留言時出錯，請稍後再試。');
+                    
+                    // 後備方案：使用本地存儲
+                    saveMessageToLocalStorage(message);
+                }
+            }
+            
+            function saveMessageToLocalStorage(message) {
+                // 從localStorage獲取現有留言
+                let allMessages = JSON.parse(localStorage.getItem('fatBlessings')) || [];
+                
+                // 添加新留言到開頭
+                allMessages.unshift(message);
+                
+                // 保存回localStorage
+                localStorage.setItem('fatBlessings', JSON.stringify(allMessages));
+                
+                // 更新消息列表
+                messages = allMessages;
+                
+                // 顯示成功消息
+                successMessage.style.display = 'block';
+                setTimeout(() => {
+                    successMessage.style.display = 'none';
+                }, 3000);
+                
+                // 清空表單
+                form.reset();
+                
+                // 跳轉到最新留言
+                currentPage = 0;
+                displayCurrentMessage();
+            }
+            
+            async function loadMessages() {
+                try {
+                    // 從雲端獲取留言
+                    const response = await fetch(CLOUD_STORAGE_URL, {
+                        headers: {
+                            'X-Access-Key': API_KEY
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    messages = data.record.messages || [];
+                    
+                } catch (error) {
+                    console.error('從雲端加載留言時出錯:', error);
+                    
+                    // 後備方案：使用本地存儲
+                    messages = JSON.parse(localStorage.getItem('fatBlessings')) || [];
+                }
+                
+                // 按時間戳排序（最新的在前）
+                messages.sort((a, b) => b.timestamp - a.timestamp);
+                
+                // 顯示當前留言
+                displayCurrentMessage();
+                
+                // 設置定期刷新
+                setInterval(loadMessages, 30000); // 每30秒刷新一次
+            }
+            
+            function displayCurrentMessage() {
+                // 清空留言顯示區域
+                messageDisplay.innerHTML = '';
+                
+                if (messages.length === 0) {
+                    messageDisplay.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-comments"></i>
+                            <p>暫無祝福留言，成為第一個送上祝福的人吧！</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // 顯示當前頁的留言
+                const message = messages[currentPage];
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('message-content');
+                messageElement.innerHTML = `
+                    <div class="message-text">${message.message}</div>
+                    <div class="author">— ${message.name}</div>
+                `;
+                messageDisplay.appendChild(messageElement);
+                
+                // 添加翻頁控件
+                const paginationContainer = document.createElement('div');
+                paginationContainer.classList.add('pagination-container');
+                
+                paginationContainer.innerHTML = `
+                    <button class="pagination-btn" id="prevBtn" ${currentPage >= messages.length - 1 ? 'disabled' : ''}>
+                        <i class="fas fa-chevron-left"></i> 上一條
+                    </button>
+                    <div class="page-indicator">${currentPage + 1} / ${messages.length}</div>
+                    <button class="pagination-btn" id="nextBtn" ${currentPage <= 0 ? 'disabled' : ''}>
+                        下一條 <i class="fas fa-chevron-right"></i>
+                    </button>
+                `;
+                
+                messageDisplay.appendChild(paginationContainer);
+                
+                // 添加翻頁事件監聽
+                document.getElementById('prevBtn')?.addEventListener('click', function() {
+                    if (currentPage < messages.length - 1) {
+                        currentPage++;
+                        displayCurrentMessage();
+                    }
+                });
+                
+                document.getElementById('nextBtn')?.addEventListener('click', function() {
+                    if (currentPage > 0) {
+                        currentPage--;
+                        displayCurrentMessage();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
